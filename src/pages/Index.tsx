@@ -1,23 +1,39 @@
-
 import React, { useState } from 'react';
-import { Search, Star, Clock, Users, Award, TrendingUp, Calendar, MessageCircle, Video, Phone } from 'lucide-react';
+import { Search, Star, Clock, Users, Award, TrendingUp, Calendar, MessageCircle, Video, Phone, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import MentorCard from '@/components/MentorCard';
 import SessionPackage from '@/components/SessionPackage';
 import BookingModal from '@/components/BookingModal';
 import MentorDashboard from '@/components/MentorDashboard';
 
 const Index = () => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeView, setActiveView] = useState('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const handleBookSession = (mentor) => {
+    if (!user) {
+      navigate('/auth?redirect=' + encodeURIComponent(window.location.pathname));
+      return;
+    }
+    setSelectedMentor(mentor);
+    setIsBookingOpen(true);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+  };
 
   const mentors = [
     {
@@ -134,9 +150,21 @@ const Index = () => {
               <Button variant="ghost" onClick={() => setActiveView('home')}>Home</Button>
               <Button variant="ghost">Find Mentors</Button>
               <Button variant="ghost" onClick={() => setActiveView('dashboard')}>Dashboard</Button>
-              <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
-                Get Started Free
-              </Button>
+              {user ? (
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-600">Welcome, {user.user_metadata?.full_name || user.email}</span>
+                  <Button variant="ghost" size="icon" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button 
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  onClick={() => navigate('/auth')}
+                >
+                  Sign In
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -158,9 +186,19 @@ const Index = () => {
               and accelerate your career growth.
             </p>
             <div className="flex justify-center space-x-4 mb-12">
-              <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 py-3">
-                Get Started Free
-              </Button>
+              {user ? (
+                <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 py-3">
+                  Find Your Mentor
+                </Button>
+              ) : (
+                <Button 
+                  size="lg" 
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 py-3"
+                  onClick={() => navigate('/auth')}
+                >
+                  Get Started Free
+                </Button>
+              )}
               <Button size="lg" variant="outline" className="px-8 py-3">
                 Become a Mentor
               </Button>
@@ -254,10 +292,7 @@ const Index = () => {
               <MentorCard
                 key={mentor.id}
                 mentor={mentor}
-                onBookSession={(mentor) => {
-                  setSelectedMentor(mentor);
-                  setIsBookingOpen(true);
-                }}
+                onBookSession={handleBookSession}
               />
             ))}
           </div>
