@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Users, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
 const Auth = () => {
-  const [mode, setMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>('login');
+  const [mode, setMode] = useState<'signup' | 'forgot' | 'reset'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -43,15 +43,7 @@ const Auth = () => {
     try {
       let result;
       
-      if (mode === 'login') {
-        result = await signIn(email, password);
-        if (!result.error) {
-          toast({
-            title: "Welcome back!",
-            description: "You have successfully logged in."
-          });
-        }
-      } else if (mode === 'signup') {
+      if (mode === 'signup') {
         if (!fullName.trim()) {
           toast({
             title: "Full name required",
@@ -75,7 +67,7 @@ const Auth = () => {
             title: "Reset email sent!",
             description: "Check your email for password reset instructions."
           });
-          setMode('login');
+          setMode('signup');
         }
       } else if (mode === 'reset') {
         if (password !== confirmPassword) {
@@ -117,21 +109,19 @@ const Auth = () => {
 
   const getTitle = () => {
     switch (mode) {
-      case 'login': return 'Welcome Back';
       case 'signup': return 'Join MentorHub';
       case 'forgot': return 'Reset Password';
       case 'reset': return 'Set New Password';
-      default: return 'Welcome Back';
+      default: return 'Join MentorHub';
     }
   };
 
   const getDescription = () => {
     switch (mode) {
-      case 'login': return 'Sign in to your account';
       case 'signup': return 'Create your account to get started';
       case 'forgot': return 'Enter your email to reset your password';
       case 'reset': return 'Enter your new password';
-      default: return 'Sign in to your account';
+      default: return 'Create your account to get started';
     }
   };
 
@@ -237,7 +227,6 @@ const Auth = () => {
               disabled={loading}
             >
               {loading ? 'Please wait...' : 
-                mode === 'login' ? 'Sign In' : 
                 mode === 'signup' ? 'Sign Up' :
                 mode === 'forgot' ? 'Send Reset Email' :
                 'Update Password'
@@ -246,49 +235,24 @@ const Auth = () => {
           </form>
           
           <div className="mt-6 text-center space-y-2">
-            {mode === 'login' && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setMode('forgot')}
-                  className="text-sm text-blue-600 hover:text-blue-500 underline"
-                >
-                  Forgot your password?
-                </button>
-                <p className="text-sm text-gray-600">
-                  Don't have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => setMode('signup')}
-                    className="font-medium text-blue-600 hover:text-blue-500"
-                  >
-                    Sign up
-                  </button>
-                </p>
-              </>
-            )}
-            
             {mode === 'signup' && (
-              <p className="text-sm text-gray-600">
-                Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  className="font-medium text-blue-600 hover:text-blue-500"
-                >
-                  Sign in
-                </button>
-              </p>
+              <button
+                type="button"
+                onClick={() => setMode('forgot')}
+                className="text-sm text-blue-600 hover:text-blue-500 underline"
+              >
+                Forgot your password?
+              </button>
             )}
             
             {(mode === 'forgot' || mode === 'reset') && (
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => setMode('signup')}
                 className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500"
               >
                 <ArrowLeft className="w-4 h-4 mr-1" />
-                Back to sign in
+                Back to sign up
               </button>
             )}
           </div>
