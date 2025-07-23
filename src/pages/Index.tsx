@@ -165,7 +165,12 @@ const Index = () => {
               <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 py-3">
                 Find Your Mentor
               </Button>
-              <Button size="lg" variant="outline" className="px-8 py-3">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="px-8 py-3"
+                onClick={() => navigate('/become-mentor')}
+              >
                 Become a Mentor
               </Button>
             </div>
